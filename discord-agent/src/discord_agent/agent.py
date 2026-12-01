@@ -29,7 +29,6 @@ TOOLS = [
     list_channels,
     list_roles,
     get_server_info,
-    read_channel,
     create_roles,
     remove_roles,
     create_channels,
@@ -37,12 +36,28 @@ TOOLS = [
     create_category,
 ]
 
+SUMMARIZER = {
+    "name": "channel_summarizer" ,
+    "description": (
+        "reads a discord text channel and returns a summary of what people talked about. "
+        "use it whenever the user asks what happend or what was discussed in a channel "
+    ),
+    "system_prompt": (
+        "you summarize discord channels. call read_channel to get the messages "
+        "then replay with at most 5 short bullet points: the main topics , who was involved "
+        "and any problem that is still unsolved. "
+        "do not copy the messages, only summarize them."
+    ),
+    "tools": [read_channel]
+}
+
 
 def build_agent(checkpointer: BaseCheckpointSaver):
     model = create_model()
     return create_deep_agent(
         model=model,
         tools=TOOLS,
+        subagents= [SUMMARIZER] ,
         system_prompt=SYSTEM_PROMPT,
         context_schema=BotContext,
         middleware=[
