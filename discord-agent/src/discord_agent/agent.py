@@ -51,13 +51,24 @@ SUMMARIZER = {
     "tools": [read_channel]
 }
 
+BIG_TASKS = {
+    "name": "handling_complex_tasks" ,
+    "description": (
+        "designed to handle complex tasks, such as setting up a whole discord server, "
+        "handling a few tasks at one time: like creating roles, text channels and and other stuff"
+    ),
+    "system_prompt": (
+        "you handle big tasks such as settip up a whole server from scratch or doing complex tasks that is needed to be done step by step."
+        "replay with a summarized step by step of you're changes. make you're replay casual."
+    )
+}
 
 def build_agent(checkpointer: BaseCheckpointSaver):
     model = create_model()
     return create_deep_agent(
         model=model,
         tools=TOOLS,
-        subagents = [SUMMARIZER] ,
+        subagents = [SUMMARIZER , BIG_TASKS] ,
         system_prompt=SYSTEM_PROMPT,
         context_schema=BotContext,
         middleware=[
