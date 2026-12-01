@@ -40,7 +40,7 @@ SUMMARIZER = {
     "name": "channel_summarizer" ,
     "description": (
         "reads a discord text channel and returns a summary of what people talked about. "
-        "use it whenever the user asks what happend or what was discussed in a channel "
+        "use it whenever the user asks what happend or what was discussed, or even what was the history in a text channel "
     ),
     "system_prompt": (
         "you summarize discord channels. call read_channel to get the messages "
@@ -57,7 +57,7 @@ def build_agent(checkpointer: BaseCheckpointSaver):
     return create_deep_agent(
         model=model,
         tools=TOOLS,
-        subagents= [SUMMARIZER] ,
+        subagents = [SUMMARIZER] ,
         system_prompt=SYSTEM_PROMPT,
         context_schema=BotContext,
         middleware=[
