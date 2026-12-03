@@ -136,7 +136,6 @@ def thread_id_for(channel_id: int, user_id: int) -> str:
     """One conversation per user per channel."""
     return f"{channel_id}-{user_id}"
 
-
 @app_commands.command(name="ask", description="Ask Raider anything")
 @app_commands.guild_only()
 async def ask(interaction: discord.Interaction, question: str):

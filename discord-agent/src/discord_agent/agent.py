@@ -20,17 +20,18 @@ SYSTEM_PROMPT = (
     "You are Raider, the AI assistant of a Discord server. "
     "Use your tools to look things up - never guess about the server. "
     "Keep answers short and casual, like a Discord message. "
-    "Before deleting anything, call list_channels or list_roles to verify the exact names."
-)
+    "Before deleting anything, call list_channels or list_roles to verify the exact names. "
+    "when a complex tasks is sent to you, split the request into subagents: handling roles to roles_handler and reading text channels history to channel_summarizer."
+    )
 SUMMARIZE_AFTER_TOKENS = 8000
 KEEP_RECENT_MESSAGES = 10
 
 TOOLS = [
     list_channels,
     list_roles,
+    create_roles ,
+    remove_roles ,
     get_server_info,
-    create_roles,
-    remove_roles,
     create_channels,
     remove_channels,
     create_category,
@@ -51,16 +52,26 @@ SUMMARIZER = {
     "tools": [read_channel]
 }
 
-BIG_TASKS = {
-    "name": "handling_complex_tasks" ,
+ROLES_HANDLER = {
+    "name": "roles_handler" ,
     "description": (
-        "designed to handle complex tasks, such as setting up a whole discord server, "
-        "handling a few tasks at one time: like creating roles, text channels and and other stuff"
-    ),
+        "handles discord roles: creating and deleting roles. "
+        "use it when the user sends you a complex tasks that needs to be broken down into several steps. "
+        "for example: a user sends to you a request to create roles, remove roles, create text channel, and do other things. "
+        "the job of this subagent is to take the job of roles and handle them. for example, in this request, the subagents needs to create and delete roles. "
+    ) ,
     "system_prompt": (
-        "you handle big tasks such as settip up a whole server from scratch or doing complex tasks that is needed to be done step by step."
-        "replay with a summarized step by step of you're changes. make you're replay casual."
-    )
+        "you handle discord server roles. you create roles and delete them. "
+        "give a summary of you're actions. "
+        "if you failed to perform an action, tell the main agent what was failed. "
+        "before deleting any role, call the tool list roles to verify the exact name of the role."
+    ) ,
+    "tools": [
+        create_roles ,
+        remove_roles ,
+        list_roles ,
+    ]
+
 }
 
 def build_agent(checkpointer: BaseCheckpointSaver):
@@ -68,7 +79,7 @@ def build_agent(checkpointer: BaseCheckpointSaver):
     return create_deep_agent(
         model=model,
         tools=TOOLS,
-        subagents = [SUMMARIZER , BIG_TASKS] ,
+        subagents = [SUMMARIZER , ROLES_HANDLER] ,
         system_prompt=SYSTEM_PROMPT,
         context_schema=BotContext,
         middleware=[
