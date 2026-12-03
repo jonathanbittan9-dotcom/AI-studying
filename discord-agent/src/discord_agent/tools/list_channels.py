@@ -1,5 +1,7 @@
-from langchain.tools import ToolRuntime , tool
+from langchain.tools import ToolRuntime, tool
+
 from discord_agent.context import BotContext
+
 
 @tool
 async def list_channels(runtime: ToolRuntime[BotContext]) -> str:

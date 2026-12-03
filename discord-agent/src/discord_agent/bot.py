@@ -59,7 +59,7 @@ class RaiderClient(discord.Client):
         await self.pool.close()
         await super().close()
 
-    async def answer(self, question: str, guild: discord.Guild, user: discord.Member, channel_id: int , shared: Bool = False):
+    async def answer(self, question: str, guild: discord.Guild, user: discord.Member, channel_id: int , shared: bool = False):
         """Ask the agent a question. Returns (reply, view); view is None unless approval is needed."""
         context = BotContext(guild=guild, requester=user)
         if shared:

@@ -1,6 +1,7 @@
-from langchain.tools import tool , ToolRuntime
-from discord_agent.context import BotContext
 import discord
+from langchain.tools import ToolRuntime, tool
+
+from discord_agent.context import BotContext
 
 
 @tool
