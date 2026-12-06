@@ -59,14 +59,15 @@ class RaiderClient(discord.Client):
         await self.pool.close()
         await super().close()
 
-    async def answer(self, question: str, guild: discord.Guild, user: discord.Member, channel_id: int , shared: Bool = False):
+    async def answer(
+        self, question: str, guild: discord.Guild, user: discord.Member, channel_id: int, shared: bool = False
+    ):
         """Ask the agent a question. Returns (reply, view); view is None unless approval is needed."""
         context = BotContext(guild=guild, requester=user)
         if shared:
-            config = {"configurable": {"thread_id": (f"{channel_id } - shared")}}
+            config = {"configurable": {"thread_id": (f"{channel_id} - shared")}}
         else:
-            config = {"configurable": {"thread_id": thread_id_for(channel_id , user.id)}}
-
+            config = {"configurable": {"thread_id": thread_id_for(channel_id, user.id)}}
 
         result = await self.agent.ainvoke(
             {"messages": [question]},
@@ -77,7 +78,8 @@ class RaiderClient(discord.Client):
             log.debug("%s", message.pretty_repr())
         if result.get("__interrupt__"):
             log.debug(result.get("__interrupt__"))
-            view = Approval_view(self, config, context, user.id)
+            requests = result["__interrupt__"][0].value["action_requests"]
+            view = Approval_view(self, config, context, user.id, requests)
             return "i want to delete part of the data of this server, OK?", view
         return result["messages"][-1].text[:DISCORD_MESSAGE_LIMIT], None
 
@@ -102,21 +104,29 @@ class RaiderClient(discord.Client):
 
 
 class Approval_view(discord.ui.View):
-    def __init__(self, bot, config, context, requester_id):
+    def __init__(self, bot, config, context, requester_id, pending):
         super().__init__(timeout=300)
         self.bot = bot
         self.config = config
         self.context = context
         self.requester_id = requester_id
+        self.pending = pending
+
+    async def premmision_passed(self, decision_type):
+        premmision_decide = []
+        for request in self.pending:
+            premmision_decide.append({"type": decision_type})
+        return Command(resume={"decisions": premmision_decide})
 
     async def resume(self, interaction, decision_type):
+        message = await self.premmision_passed(decision_type)
         if interaction.user.id != self.requester_id:
             await interaction.response.send_message("Not your request", ephemeral=True)
             return
         else:
             await interaction.response.defer()
             result = await self.bot.agent.ainvoke(
-                Command(resume={"decisions": [{"type": decision_type}]}),
+                message,
                 context=self.context,
                 config=self.config,
             )
@@ -135,6 +145,7 @@ class Approval_view(discord.ui.View):
 def thread_id_for(channel_id: int, user_id: int) -> str:
     """One conversation per user per channel."""
     return f"{channel_id}-{user_id}"
+
 
 @app_commands.command(name="ask", description="Ask Raider anything")
 @app_commands.guild_only()
@@ -188,12 +199,16 @@ async def list_history(interaction: discord.Interaction):
     for start in range(0, len(response), DISCORD_MESSAGE_LIMIT):
         await interaction.followup.send(response[start : start + DISCORD_MESSAGE_LIMIT], ephemeral=True)
 
-@app_commands.command(name="shared_conversation", description="open a shared conversation with everyone in the current channel you are in")
+
+@app_commands.command(
+    name="shared_conversation",
+    description="open a shared conversation with everyone in the current channel you are in",
+)
 @app_commands.guild_only()
-async def shared_thread(interaction: discord.Interaction , question:str):
+async def shared_thread(interaction: discord.Interaction, question: str):
     await interaction.response.defer(thinking=True)
     replay, view = await interaction.client.answer(
-        question, interaction.guild, interaction.user , interaction.channel_id , shared=True
+        question, interaction.guild, interaction.user, interaction.channel_id, shared=True
     )
     if view:
         await interaction.followup.send(replay, view=view)

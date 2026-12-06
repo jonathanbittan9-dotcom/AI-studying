@@ -1,19 +1,20 @@
-from langchain.tools import tool , ToolRuntime
-from discord_agent.context import BotContext
 import discord
+from langchain.tools import ToolRuntime, tool
+
+from discord_agent.context import BotContext
 
 
 @tool
-async def create_channels(name:str , runtime: ToolRuntime[BotContext]):
+async def create_channels(name: str, runtime: ToolRuntime[BotContext]):
     """adds channels to the server"""
     guild = runtime.context.guild
     requester = runtime.context.requester
     if requester.guild_permissions.manage_channels:
-        if discord.utils.get(guild.channels , name=name):
+        if discord.utils.get(guild.channels, name=name):
             return f"{name} is already exist"
         else:
             try:
-                await guild.create_text_channel(name=name , reason = f"requested by {requester.display_name}")
+                await guild.create_text_channel(name=name, reason=f"requested by {requester.display_name}")
             except discord.Forbidden:
                 return "i don't have a premmision to create channels"
     else:
@@ -21,17 +22,18 @@ async def create_channels(name:str , runtime: ToolRuntime[BotContext]):
 
     return f"created the channel {name}"
 
+
 @tool
-async def remove_channels(name:str , runtime: ToolRuntime[BotContext]):
+async def remove_channels(name: str, runtime: ToolRuntime[BotContext]):
     """removes channels from the server"""
-    name = name.strip().lstrip("#").lower().replace(" " , "-")
+    name = name.strip().lstrip("#").lower().replace(" ", "-")
     guild = runtime.context.guild
     requester = runtime.context.requester
     if requester.guild_permissions.manage_channels:
-        channel = discord.utils.get(guild.channels , name=name)
+        channel = discord.utils.get(guild.channels, name=name)
         if channel:
             try:
-                await channel.delete(reason = f"requested by {requester.display_name}")
+                await channel.delete(reason=f"requested by {requester.display_name}")
             except discord.Forbidden:
                 return "i don't have a premission to remove channels"
         else:
@@ -40,4 +42,3 @@ async def remove_channels(name:str , runtime: ToolRuntime[BotContext]):
         return f"{requester.display_name} doesn't have premission to manage channels"
 
     return f"removed channel {channel.name} "
-
