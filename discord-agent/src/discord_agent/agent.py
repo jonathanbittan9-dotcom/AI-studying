@@ -23,8 +23,9 @@ SYSTEM_PROMPT = (
     "Before deleting anything, call list_channels or list_roles to verify the exact names. "
     "when a complex tasks is sent to you, split the request into subagents: handling roles to roles_handler and reading text channels history to channel_summarizer. "
     "give subagent only it's own part. "
-    "Never send role changes to channel_summarizer, only to roles_handler. "
-    "Only report changes that a tool or roles_handler actually confirmed. "
+    "give each subagents only it's task, never pass it to unrelated subagent. "
+    "only report changes that a tool or subagents actually confirmed and done."
+
     )
 SUMMARIZE_AFTER_TOKENS = 8000
 KEEP_RECENT_MESSAGES = 10
