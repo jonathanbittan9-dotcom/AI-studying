@@ -77,7 +77,8 @@ class RaiderClient(discord.Client):
             log.debug("%s", message.pretty_repr())
         if result.get("__interrupt__"):
             log.debug(result.get("__interrupt__"))
-            view = Approval_view(self, config, context, user.id)
+            requests = result["__interrupt__"][0].value["action_requests"]
+            view = Approval_view(self, config, context, user.id , requests)
             return "i want to delete part of the data of this server, OK?", view
         return result["messages"][-1].text[:DISCORD_MESSAGE_LIMIT], None
 
@@ -102,21 +103,31 @@ class RaiderClient(discord.Client):
 
 
 class Approval_view(discord.ui.View):
-    def __init__(self, bot, config, context, requester_id):
+    def __init__(self, bot, config, context, requester_id , pending):
         super().__init__(timeout=300)
         self.bot = bot
         self.config = config
         self.context = context
         self.requester_id = requester_id
+        self.pending = pending
+
+    async def premmision_passed(self , decision_type):
+        premmision_decide = []
+        for request in self.pending:
+            premmision_decide.append({"type": decision_type})
+        return Command(resume={"decisions": premmision_decide})
 
     async def resume(self, interaction, decision_type):
+        message = await self.premmision_passed(
+            decision_type
+        )
         if interaction.user.id != self.requester_id:
             await interaction.response.send_message("Not your request", ephemeral=True)
             return
         else:
             await interaction.response.defer()
             result = await self.bot.agent.ainvoke(
-                Command(resume={"decisions": [{"type": decision_type}]}),
+                message ,
                 context=self.context,
                 config=self.config,
             )

@@ -21,7 +21,10 @@ SYSTEM_PROMPT = (
     "Use your tools to look things up - never guess about the server. "
     "Keep answers short and casual, like a Discord message. "
     "Before deleting anything, call list_channels or list_roles to verify the exact names. "
-    "when a complex tasks is sent to you, split the request into subagents: handling roles to roles_handler and reading text channels history to channel_summarizer."
+    "when a complex tasks is sent to you, split the request into subagents: handling roles to roles_handler and reading text channels history to channel_summarizer. "
+    "give subagent only it's own part. "
+    "Never send role changes to channel_summarizer, only to roles_handler. "
+    "Only report changes that a tool or roles_handler actually confirmed. "
     )
 SUMMARIZE_AFTER_TOKENS = 8000
 KEEP_RECENT_MESSAGES = 10
@@ -47,7 +50,8 @@ SUMMARIZER = {
         "you summarize discord channels. call read_channel to get the messages "
         "then replay with at most 5 short bullet points: the main topics , who was involved "
         "and any problem that is still unsolved. "
-        "do not copy the messages, only summarize them."
+        "do not copy the messages, only summarize them. "
+        "You can only read. Never say you created or deleted anything. Only describe what the messages say."
     ),
     "tools": [read_channel]
 }
