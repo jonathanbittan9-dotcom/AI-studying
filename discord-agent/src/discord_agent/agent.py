@@ -77,13 +77,34 @@ ROLES_HANDLER = {
     ]
 
 }
+CHANNELS_HANDLER = {
+    "name": "channel_handler" ,
+    "description": (
+        "handles discord channels: creating and deleting channels. "
+        "use it when the user sends you a complex tasks that needs to be broken down into several steps. "
+        "for example: a user sends to you a request to create roles, remove roles, create text channel, remove text channel and do other things. "
+        "the job of this subagent is to take the job of channels and handle them. for example, in this request, the subagents needs to create and delete channels."
+    ) ,
+    "system_prompt": (
+        "you handle discord server r. you create roles and delete them. "
+        "give a summary of you're actions. "
+        "if you failed to perform an action, tell the main agent what was failed. "
+        "before deleting any role, call the tool list roles to verify the exact name of the channel."
+    ) ,
+    "tools": [
+        create_channels ,
+        remove_channels ,
+        create_category ,
+        list_channels ,
+    ]
+}
 
 def build_agent(checkpointer: BaseCheckpointSaver):
     model = create_model()
     return create_deep_agent(
         model=model,
         tools=TOOLS,
-        subagents = [SUMMARIZER , ROLES_HANDLER] ,
+        subagents = [SUMMARIZER , ROLES_HANDLER , CHANNELS_HANDLER] ,
         system_prompt=SYSTEM_PROMPT,
         context_schema=BotContext,
         middleware=[
