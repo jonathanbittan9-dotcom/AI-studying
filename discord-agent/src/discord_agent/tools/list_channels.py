@@ -12,5 +12,5 @@ async def list_channels(runtime: ToolRuntime[BotContext]) -> str:
     for channel in guild.text_channels:
         topic = channel.topic or "no topic"
         lines.append(f"#{channel.name} - {topic}")
-    
+
     return "\n".join(lines)

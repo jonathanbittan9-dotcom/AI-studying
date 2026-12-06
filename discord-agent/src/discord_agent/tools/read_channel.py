@@ -5,10 +5,10 @@ from discord_agent.context import BotContext
 
 
 @tool
-async def read_channel(channel_name:str , runtime: ToolRuntime[BotContext]) -> str:
+async def read_channel(channel_name: str, runtime: ToolRuntime[BotContext]) -> str:
     """shows the messages of the channels"""
     guild = runtime.context.guild
-    channel = discord.utils.get(guild.text_channels , name=channel_name)
+    channel = discord.utils.get(guild.text_channels, name=channel_name)
 
     if channel is None:
         availbale = ",".join(c.name for c in guild.text_channels)
@@ -25,5 +25,3 @@ async def read_channel(channel_name:str , runtime: ToolRuntime[BotContext]) -> s
 
     latest_messages.reverse()
     return "\n".join(latest_messages)
-
-

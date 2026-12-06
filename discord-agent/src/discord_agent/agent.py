@@ -26,16 +26,15 @@ SYSTEM_PROMPT = (
     "give subagent only it's own part. "
     "give each subagents only it's task, never pass it to unrelated subagent. "
     "only report changes that a tool or subagents actually confirmed and done."
-
-    )
+)
 SUMMARIZE_AFTER_TOKENS = 8000
 KEEP_RECENT_MESSAGES = 10
 
 TOOLS = [
     list_channels,
     list_roles,
-    create_roles ,
-    remove_roles ,
+    create_roles,
+    remove_roles,
     get_server_info,
     create_channels,
     remove_channels,
@@ -43,7 +42,7 @@ TOOLS = [
 ]
 
 SUMMARIZER = {
-    "name": "channel_summarizer" ,
+    "name": "channel_summarizer",
     "description": (
         "reads a discord text channel and returns a summary of what people talked about. "
         "use it whenever the user asks what happend or what was discussed, or even what was the history in a text channel "
@@ -55,58 +54,58 @@ SUMMARIZER = {
         "do not copy the messages, only summarize them. "
         "You can only read. Never say you created or deleted anything. Only describe what the messages say."
     ),
-    "tools": [read_channel]
+    "tools": [read_channel],
 }
 
 ROLES_HANDLER = {
-    "name": "roles_handler" ,
+    "name": "roles_handler",
     "description": (
         "handles discord roles: creating and deleting roles. "
         "use it when the user sends you a complex tasks that needs to be broken down into several steps. "
         "for example: a user sends to you a request to create roles, remove roles, create text channel, and do other things. "
         "the job of this subagent is to take the job of roles and handle them. for example, in this request, the subagents needs to create and delete roles. "
-    ) ,
+    ),
     "system_prompt": (
         "you handle discord server roles. you create roles and delete them. "
         "give a summary of you're actions. "
         "if you failed to perform an action, tell the main agent what was failed. "
         "before deleting any role, call the tool list roles to verify the exact name of the role."
-    ) ,
+    ),
     "tools": [
-        create_roles ,
-        remove_roles ,
-        list_roles ,
-    ]
-
+        create_roles,
+        remove_roles,
+        list_roles,
+    ],
 }
 CHANNELS_HANDLER = {
-    "name": "channels_handler" ,
+    "name": "channels_handler",
     "description": (
         "handles discord channels: creating and deleting channels. "
         "use it when the user sends you a complex tasks that needs to be broken down into several steps. "
         "for example: a user sends to you a request to create roles, remove roles, create text channel, remove text channel and do other things. "
         "the job of this subagent is to take the job of channels and handle them. for example, in this request, the subagents needs to create and delete channels."
-    ) ,
+    ),
     "system_prompt": (
         "you handle discord servers. you create channels and delete them. "
         "give a summary of you're actions. "
         "if you failed to perform an action, tell the main agent what was failed. "
         "before deleting any channel, call the tool list channels to verify the exact name of the channel."
-    ) ,
+    ),
     "tools": [
-        create_channels ,
-        remove_channels ,
-        create_category ,
-        list_channels ,
-    ]
+        create_channels,
+        remove_channels,
+        create_category,
+        list_channels,
+    ],
 }
+
 
 def build_agent(checkpointer: BaseCheckpointSaver):
     model = create_model()
     return create_deep_agent(
         model=model,
         tools=TOOLS,
-        subagents = [SUMMARIZER , ROLES_HANDLER , CHANNELS_HANDLER] ,
+        subagents=[SUMMARIZER, ROLES_HANDLER, CHANNELS_HANDLER],
         system_prompt=SYSTEM_PROMPT,
         context_schema=BotContext,
         middleware=[
