@@ -86,7 +86,7 @@ CHANNELS_HANDLER = {
         "the job of this subagent is to take the job of channels and handle them. for example, in this request, the subagents needs to create and delete channels."
     ) ,
     "system_prompt": (
-        "you handle discord server r. you create roles and delete them. "
+        "you handle discord servers. you create channels and delete them. "
         "give a summary of you're actions. "
         "if you failed to perform an action, tell the main agent what was failed. "
         "before deleting any role, call the tool list roles to verify the exact name of the channel."
