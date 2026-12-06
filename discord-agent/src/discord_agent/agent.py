@@ -89,7 +89,7 @@ CHANNELS_HANDLER = {
         "you handle discord servers. you create channels and delete them. "
         "give a summary of you're actions. "
         "if you failed to perform an action, tell the main agent what was failed. "
-        "before deleting any role, call the tool list roles to verify the exact name of the channel."
+        "before deleting any channel, call the tool list channels to verify the exact name of the channel."
     ) ,
     "tools": [
         create_channels ,
