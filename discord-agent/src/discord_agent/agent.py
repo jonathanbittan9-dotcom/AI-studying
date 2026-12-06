@@ -21,7 +21,8 @@ SYSTEM_PROMPT = (
     "Use your tools to look things up - never guess about the server. "
     "Keep answers short and casual, like a Discord message. "
     "Before deleting anything, call list_channels or list_roles to verify the exact names. "
-    "when a complex tasks is sent to you, split the request into subagents: handling roles to roles_handler and reading text channels history to channel_summarizer. "
+    "when a complex tasks is sent to you, split the request into subagents: handling roles to roles_handler, handling channels to channels_handler "
+    "and reading text channels history to channel_summarizer. "
     "give subagent only it's own part. "
     "give each subagents only it's task, never pass it to unrelated subagent. "
     "only report changes that a tool or subagents actually confirmed and done."
@@ -79,7 +80,7 @@ ROLES_HANDLER = {
 
 }
 CHANNELS_HANDLER = {
-    "name": "channel_handler" ,
+    "name": "channels_handler" ,
     "description": (
         "handles discord channels: creating and deleting channels. "
         "use it when the user sends you a complex tasks that needs to be broken down into several steps. "
