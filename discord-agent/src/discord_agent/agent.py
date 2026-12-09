@@ -4,6 +4,7 @@ from langgraph.checkpoint.base import BaseCheckpointSaver
 
 from discord_agent.context import BotContext
 from discord_agent.llm import create_model
+from discord_agent.middleware import logs_tool_call
 from discord_agent.tools import (
     create_category,
     create_channels,
@@ -39,6 +40,15 @@ TOOLS = [
     create_channels,
     remove_channels,
     create_category,
+]
+MIDDLEWARE = [
+    logs_tool_call ,
+    SummarizationMiddleware(
+        model = create_model() ,
+        trigger = ("tokens" , SUMMARIZE_AFTER_TOKENS) ,
+        keep = ("messages" , KEEP_RECENT_MESSAGES) ,
+    ),
+    TodoListMiddleware()
 ]
 
 SUMMARIZER = {
@@ -108,14 +118,7 @@ def build_agent(checkpointer: BaseCheckpointSaver):
         subagents=[SUMMARIZER, ROLES_HANDLER, CHANNELS_HANDLER],
         system_prompt=SYSTEM_PROMPT,
         context_schema=BotContext,
-        middleware=[
-            TodoListMiddleware(),
-            SummarizationMiddleware(
-                model=model,
-                trigger=("tokens", SUMMARIZE_AFTER_TOKENS),
-                keep=("messages", KEEP_RECENT_MESSAGES),
-            ),
-        ],
+        middleware=MIDDLEWARE,
         checkpointer=checkpointer,
         interrupt_on={"remove_roles": True, "remove_channels": True},
     )
