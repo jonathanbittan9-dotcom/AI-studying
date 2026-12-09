@@ -4,7 +4,7 @@ from langgraph.checkpoint.base import BaseCheckpointSaver
 
 from discord_agent.context import BotContext
 from discord_agent.llm import create_model
-from discord_agent.middleware import logs_tool_call
+from discord_agent.middleware import catch_tool_errors, logs_tool_call
 from discord_agent.tools import (
     create_category,
     create_channels,
@@ -41,8 +41,10 @@ TOOLS = [
     remove_channels,
     create_category,
 ]
+
 MIDDLEWARE = [
     logs_tool_call ,
+    catch_tool_errors ,
     SummarizationMiddleware(
         model = create_model() ,
         trigger = ("tokens" , SUMMARIZE_AFTER_TOKENS) ,
