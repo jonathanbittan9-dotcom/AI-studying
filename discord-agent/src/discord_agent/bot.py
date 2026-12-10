@@ -63,7 +63,9 @@ class RaiderClient(discord.Client):
         self, question: str, guild: discord.Guild, user: discord.Member, channel_id: int, shared: bool = False
     ):
         """Ask the agent a question. Returns (reply, view); view is None unless approval is needed."""
-        context = BotContext(guild=guild, requester=user)
+        context = BotContext(
+            guild=guild, requester=user, channel=guild.get_channel_or_thread(channel_id), question=question
+        )
         if shared:
             config = {"configurable": {"thread_id": (f"{channel_id} - shared")}}
         else:
