@@ -43,15 +43,15 @@ TOOLS = [
 ]
 
 MIDDLEWARE = [
-    logs_tool_call ,
-    catch_tool_errors ,
-    personalized_prompt ,
+    logs_tool_call,
+    catch_tool_errors,
+    personalized_prompt,
     SummarizationMiddleware(
-        model = create_model() ,
-        trigger = ("tokens" , SUMMARIZE_AFTER_TOKENS) ,
-        keep = ("messages" , KEEP_RECENT_MESSAGES) ,
+        model=create_model(),
+        trigger=("tokens", SUMMARIZE_AFTER_TOKENS),
+        keep=("messages", KEEP_RECENT_MESSAGES),
     ),
-    TodoListMiddleware()
+    TodoListMiddleware(),
 ]
 
 SUMMARIZER = {

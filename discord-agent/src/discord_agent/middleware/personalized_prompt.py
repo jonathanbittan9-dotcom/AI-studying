@@ -23,19 +23,20 @@ first_call = True
 middleware_agent = None
 
 
-
 def build_middleware_model(checkpointer: BaseCheckpointSaver):
     return create_deep_agent(
-        model=create_model() ,
-        system_prompt=SYSTEM_PROMPT ,
-        checkpointer=checkpointer ,
+        model=create_model(),
+        system_prompt=SYSTEM_PROMPT,
+        checkpointer=checkpointer,
     )
+
+
 async def memory_setup():
     settings = load_settings()
     pool = AsyncConnectionPool(
         settings.database_url,
-            kwargs={"autocommit": True, "row_factory": dict_row},
-            open=False,
+        kwargs={"autocommit": True, "row_factory": dict_row},
+        open=False,
     )
     await pool.open()
     checkpointer = AsyncPostgresSaver(pool)
@@ -43,8 +44,9 @@ async def memory_setup():
     agent = build_middleware_model(checkpointer)
     return agent
 
+
 @wrap_model_call
-async def personalized_prompt(request , handler):
+async def personalized_prompt(request, handler):
     global first_call, middleware_agent
     channel_id = request.runtime.context.channel.id
     user_id = request.runtime.context.requester.id
@@ -63,17 +65,10 @@ async def personalized_prompt(request , handler):
     if first_call:
         first_call = False
         middleware_agent = await memory_setup()
-        agent_response = await middleware_agent.ainvoke(
-            {"messages": [user_request]} ,
-            config = config
-        )
+        agent_response = await middleware_agent.ainvoke({"messages": [user_request]}, config=config)
     else:
-        agent_response = await middleware_agent.ainvoke(
-            {"messages": [user_request]} ,
-            config = config
-        )
+        agent_response = await middleware_agent.ainvoke({"messages": [user_request]}, config=config)
 
-  
     profile = agent_response["messages"][-1].text
     new_prompt = SystemMessage(content=request.system_message.text + "\n\nAbout this user: " + profile)
     return await handler(request.override(system_message=new_prompt))
