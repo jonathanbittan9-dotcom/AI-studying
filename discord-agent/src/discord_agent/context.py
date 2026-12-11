@@ -9,3 +9,5 @@ class BotContext:
 
     guild: discord.Guild
     requester: discord.Member
+    channel: discord.abc.Messageable
+    question: str
