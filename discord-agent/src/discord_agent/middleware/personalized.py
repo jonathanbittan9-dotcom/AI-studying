@@ -31,18 +31,22 @@ def build_middleware_model(checkpointer: BaseCheckpointSaver):
     )
 
 
-async def memory_setup():
-    settings = load_settings()
-    pool = AsyncConnectionPool(
-        settings.database_url,
-        kwargs={"autocommit": True, "row_factory": dict_row},
-        open=False,
-    )
-    await pool.open()
-    checkpointer = AsyncPostgresSaver(pool)
-    await checkpointer.setup()
-    agent = build_middleware_model(checkpointer)
-    return agent
+class memory_setup:
+    def __init__(self , model):
+        self.settings = load_settings()
+        self.model = model
+
+    async def memory_handler(self):
+        self.pool = AsyncConnectionPool(
+            self.settings.database_url,
+            kwargs={"autocommit": True, "row_factory": dict_row},
+            open=False,
+        )
+        await self.pool.open()
+        self.checkpointer = AsyncPostgresSaver(self.pool)
+        await self.checkpointer.setup()
+        self.agent = build_middleware_model(self.checkpointer)
+        return self.agent
 
 
 @wrap_model_call
@@ -64,7 +68,7 @@ async def personalized_prompt(request, handler):
     config = {"configurable": {"thread_id": f"{channel_id}-{user_id}-profile"}}
     if first_call:
         first_call = False
-        middleware_agent = await memory_setup()
+        middleware_agent = memory_setup(build_middleware_model)
         agent_response = await middleware_agent.ainvoke({"messages": [user_request]}, config=config)
     else:
         agent_response = await middleware_agent.ainvoke({"messages": [user_request]}, config=config)
@@ -72,3 +76,10 @@ async def personalized_prompt(request, handler):
     profile = agent_response["messages"][-1].text
     new_prompt = SystemMessage(content=request.system_message.text + "\n\nAbout this user: " + profile)
     return await handler(request.override(system_message=new_prompt))
+
+
+async def create_tools_handler(checkpointer: BaseCheckpointSaver):
+    return create_deep_agent(
+        model = create_model() ,
+        checkpointer=checkpointer
+    )

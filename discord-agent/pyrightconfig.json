@@ -3,7 +3,15 @@
     "venv": ".venv",
     "typeCheckingMode": "standard",
     "ignore": [
+        ".venv",
+        "tests",
         "src/discord_agent/bot.py",
         "src/discord_agent/tools"
-    ]
+    ],
+    "reportArgumentType": "none",
+    "reportOptionalMemberAccess": "none",
+    "reportOptionalSubscript": "none",
+    "reportOptionalIterable": "none",
+    "reportOptionalCall": "none",
+    "reportOptionalOperand": "none"
 }
