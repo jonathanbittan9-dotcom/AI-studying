@@ -1,0 +1,9 @@
+{
+    "venvPath": ".",
+    "venv": ".venv",
+    "typeCheckingMode": "standard",
+    "ignore": [
+        "src/discord_agent/bot.py",
+        "src/discord_agent/tools"
+    ]
+}
