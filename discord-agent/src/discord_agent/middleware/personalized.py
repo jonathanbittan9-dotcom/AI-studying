@@ -19,7 +19,7 @@ SYSTEM_PROMPT = (
     "you're job is to summarize the for the agent what the user likes, what his thoughts and wants, what he dislike and more."
 )
 
-first_call = True
+first_call_personalized = True
 middleware_agent = None
 
 
@@ -45,13 +45,13 @@ class memory_setup:
         await self.pool.open()
         self.checkpointer = AsyncPostgresSaver(self.pool)
         await self.checkpointer.setup()
-        self.agent = build_middleware_model(self.checkpointer)
+        self.agent = self.model(self.checkpointer)
         return self.agent
 
 
 @wrap_model_call
 async def personalized_prompt(request, handler):
-    global first_call, middleware_agent
+    global first_call_personalized, middleware_agent
     channel_id = request.runtime.context.channel.id
     user_id = request.runtime.context.requester.id
     user_question = request.runtime.context.question
@@ -66,9 +66,9 @@ async def personalized_prompt(request, handler):
     user_messages.reverse()
     user_request = user_messages[0]
     config = {"configurable": {"thread_id": f"{channel_id}-{user_id}-profile"}}
-    if first_call:
-        first_call = False
-        middleware_agent = memory_setup(build_middleware_model)
+    if first_call_personalized:
+        first_call_personalized = False
+        middleware_agent = await memory_setup.memory_handler(build_middleware_model)
         agent_response = await middleware_agent.ainvoke({"messages": [user_request]}, config=config)
     else:
         agent_response = await middleware_agent.ainvoke({"messages": [user_request]}, config=config)
@@ -83,3 +83,9 @@ async def create_tools_handler(checkpointer: BaseCheckpointSaver):
         model = create_model() ,
         checkpointer=checkpointer
     )
+
+
+@wrap_model_call
+async def handling_dangerous_tools(handler , requester):
+    middleware_model = memory_setup.memory_handler(create_tools_handler)
+

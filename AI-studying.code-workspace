@@ -1,0 +1,7 @@
+{
+    "folders": [
+        { "path": "discord-agent" },
+        { "path": "pytorch" },
+        { "path": "DB-agent" }
+    ]
+}

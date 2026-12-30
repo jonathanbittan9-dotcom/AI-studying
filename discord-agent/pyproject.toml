@@ -33,8 +33,17 @@ packages = ["src/discord_agent"]
 line-length = 110
 
 [tool.ruff.lint]
-# E9/F: real bugs (syntax errors, undefined names, unused imports). I: sorted imports.
-select = ["E9", "F", "I"]
+select = [
+    "E",     # pycodestyle errors
+    "F",     # pyflakes: undefined names, unused imports
+    "I",     # import sorting
+    "B",     # bugbear: common bug patterns (e.g. mutable default args)
+    "UP",    # use modern Python syntax
+    "SIM",   # simplify code
+    "N",     # naming conventions
+    "ASYNC", # async mistakes, like blocking calls inside async code
+    "RUF",   # ruff's own useful checks
+]
 
 
 

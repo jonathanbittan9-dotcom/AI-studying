@@ -41,6 +41,7 @@ class RaiderClient(discord.Client):
         commands = [ask, forget_data, list_history, shared_thread]
 
         if self.settings.guild_id:
+
             # test server: commands update instantly
             guild = discord.Object(id=self.settings.guild_id)
             for command in commands:
